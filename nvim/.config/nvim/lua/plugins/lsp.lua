@@ -1,0 +1,138 @@
+-- Language intelligence: treesitter highlighting, LSP, completion, formatting.
+
+return {
+  -- Proper syntax highlighting.
+  {
+    "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false,
+    build = ":TSUpdate",
+    config = function()
+      require("nvim-treesitter").setup({ install_dir = vim.fn.stdpath("data") .. "/site" })
+      require("nvim-treesitter").install({
+        "go",
+        "gomod",
+        "gowork",
+        "lua",
+        "vim",
+        "vimdoc",
+        "query",
+        "markdown",
+        "markdown_inline",
+        "typescript",
+        "tsx",
+        "javascript",
+      })
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
+        callback = function()
+          pcall(vim.treesitter.start)
+        end,
+      })
+    end,
+  },
+
+  -- Language servers: gopls (Go), ts_ls (TS/JS), lua_ls (this config).
+  {
+    "neovim/nvim-lspconfig",
+    lazy = false,
+    config = function()
+      -- gopls: staticcheck gives GoLand-like inspections.
+      vim.lsp.config("gopls", {
+        settings = {
+          gopls = {
+            staticcheck = true,
+            completeUnimported = true,
+            usePlaceholders = true,
+            analyses = { unusedparams = true, unusedwrite = true, nilness = true },
+          },
+        },
+      })
+
+      -- lua_ls: understands the Neovim API while editing this config.
+      vim.lsp.config("lua_ls", {
+        settings = {
+          Lua = {
+            runtime = { version = "LuaJIT" },
+            workspace = { checkThirdParty = false, library = vim.api.nvim_get_runtime_file("", true) },
+          },
+        },
+      })
+
+      -- Only enable servers whose binaries exist, so missing tools don't spam errors.
+      local servers = { "gopls", "ts_ls", "lua_ls" }
+      vim.lsp.enable(
+        vim
+          .iter(servers)
+          :filter(function(name)
+            local cmd = vim.lsp.config[name] and vim.lsp.config[name].cmd
+            return type(cmd) == "table" and vim.fn.executable(cmd[1]) == 1
+          end)
+          :totable()
+      )
+
+      -- Buffer-local keymaps, set when a language server attaches.
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("lsp_keymaps", { clear = true }),
+        callback = function(event)
+          local function map(lhs, rhs, desc)
+            vim.keymap.set("n", lhs, rhs, { buffer = event.buf, desc = desc })
+          end
+
+          map("gd", vim.lsp.buf.definition, "Go to definition")
+          map("gD", vim.lsp.buf.declaration, "Go to declaration")
+          map("gI", vim.lsp.buf.implementation, "Go to implementation")
+          map("gr", function()
+            require("telescope.builtin").lsp_references()
+          end, "References")
+          map("K", vim.lsp.buf.hover, "Show docs")
+          map("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
+          map("<leader>ca", vim.lsp.buf.code_action, "Code action")
+
+          -- Inlay hints (inline parameter names, like GoLand).
+          vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
+          map("<leader>uh", function()
+            vim.lsp.inlay_hint.enable(
+              not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }),
+              { bufnr = event.buf }
+            )
+          end, "Toggle inlay hints")
+        end,
+      })
+    end,
+  },
+
+  -- Autocomplete (Tab to accept, like an IDE).
+  {
+    "saghen/blink.cmp",
+    version = "1.*",
+    opts = {
+      keymap = { preset = "super-tab" },
+    },
+  },
+
+  -- Formatting: goimports (falls back to gofmt, then gopls) on save.
+  {
+    "stevearc/conform.nvim",
+    event = { "BufWritePre" },
+    cmd = { "ConformInfo" },
+    keys = {
+      { "<leader>cf", function()
+        require("conform").format({ async = true, lsp_format = "fallback" })
+      end, desc = "Format buffer" },
+    },
+    opts = {
+      formatters_by_ft = {
+        go = { "goimports", "gofmt" },
+      },
+      -- Auto-format Go on save (only if a Go toolchain is present);
+      -- other filetypes only format via <leader>cf.
+      format_on_save = function(bufnr)
+        if vim.bo[bufnr].filetype == "go" and vim.fn.executable("gofmt") == 1 then
+          return { timeout_ms = 500, lsp_format = "fallback" }
+        end
+        return false
+      end,
+    },
+  },
+}
