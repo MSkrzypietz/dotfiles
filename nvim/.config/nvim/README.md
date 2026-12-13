@@ -36,7 +36,7 @@ npm i -g typescript typescript-language-server
 ## Install
 
 ```bash
-ln -s ~/dotfiles/nvim ~/.config/nvim
+ln -s ~/dotfiles/nvim/.config/nvim ~/.config/nvim
 ```
 
 First start installs all plugins automatically. Run `:checkhealth` to verify.
@@ -77,6 +77,7 @@ New, for exploration:
 | `<C-p>`        | find files (GoLand muscle memory)               |
 | `<leader>ff`   | find files                                       |
 | `<leader>fg`   | live grep in project                            |
+| `<leader>fl`   | fuzzy search lines in current file              |
 | `<leader>fs`   | document symbols (functions, types, ...)        |
 | `<leader>fd`   | all diagnostics                                  |
 | `<leader>fb`   | buffers / `<leader>fr` recent files              |
