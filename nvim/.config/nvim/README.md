@@ -16,7 +16,17 @@ and formatting, while agents do the heavy lifting. Ported from my `.ideavimrc`.
     (`tree-sitter-linux-x64.gz`, put it on your PATH as `tree-sitter`)
     or `cargo install tree-sitter-cli`
   - the C compiler is also used by the telescope-fzf-native build
-- a **Nerd Font** (e.g. JetBrainsMono Nerd Font) — icons in the file tree & statusline
+- a **Nerd Font** (e.g. JetBrainsMono Nerd Font) — icons in the file tree & statusline:
+
+  ```bash
+  mkdir -p ~/.local/share/fonts && cd ~/.local/share/fonts
+  curl -LO https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz
+  tar xf JetBrainsMono.tar.xz && fc-cache -fv
+  ```
+
+  (Arch: `pacman -S ttf-jetbrains-mono-nerd`, macOS: `brew install --cask font-jetbrains-mono-nerd-font`.)
+  Then set your terminal's font to **JetBrainsMono Nerd Font Mono** — broken icons simply
+  mean the terminal isn't using a Nerd Font yet.
 - clipboard provider on Linux: `xclip` / `xsel` / `wl-clipboard`
 
 Language servers are auto-detected — the config skips any that aren't installed:
