@@ -36,8 +36,8 @@ Language servers are auto-detected — the config skips any that aren't installe
 go install golang.org/x/tools/cmd/gopls@latest
 go install golang.org/x/tools/cmd/goimports@latest
 
-# TypeScript / JavaScript
-npm i -g typescript typescript-language-server
+# TypeScript / JavaScript (ts_ls requires TypeScript < 7 for now)
+npm i -g typescript@6 typescript-language-server
 
 # Lua (optional — editing this config itself)
 # https://github.com/LuaLS/lua-language-server

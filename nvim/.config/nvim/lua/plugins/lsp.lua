@@ -60,13 +60,17 @@ return {
       })
 
       -- Only enable servers whose binaries exist, so missing tools don't spam errors.
+      -- Some server configs (e.g. ts_ls) define `cmd` as a function instead of a
+      -- command table, so name the executable to check for those.
+      local cmd_overrides = { ts_ls = "typescript-language-server" }
       local servers = { "gopls", "ts_ls", "lua_ls" }
       vim.lsp.enable(
         vim
           .iter(servers)
           :filter(function(name)
             local cmd = vim.lsp.config[name] and vim.lsp.config[name].cmd
-            return type(cmd) == "table" and vim.fn.executable(cmd[1]) == 1
+            local exe = type(cmd) == "table" and cmd[1] or cmd_overrides[name]
+            return exe ~= nil and vim.fn.executable(exe) == 1
           end)
           :totable()
       )
