@@ -37,6 +37,11 @@ return {
     "neovim/nvim-lspconfig",
     lazy = false,
     config = function()
+      -- ts_ls: enable hovers that can expand abbreviated types when requested.
+      vim.lsp.config("ts_ls", {
+        init_options = { supportsHoverVerbosity = true },
+      })
+
       -- gopls: staticcheck gives GoLand-like inspections.
       vim.lsp.config("gopls", {
         settings = {
@@ -75,6 +80,24 @@ return {
           :totable()
       )
 
+      -- Like vim.lsp.buf.hover(), but ask ts_ls for expanded types so hovering
+      -- an interface shows its fields and methods.
+      local function hover()
+        local bufnr = vim.api.nvim_get_current_buf()
+        local ts_client = vim
+          .iter(vim.lsp.get_clients({ bufnr = bufnr }))
+          :filter(function(c)
+            return c.name == "ts_ls" and c:supports_method("textDocument/hover", bufnr)
+          end)
+          :next()
+        if not ts_client then
+          return vim.lsp.buf.hover()
+        end
+        local params = vim.lsp.util.make_position_params(0, ts_client.offset_encoding)
+        params.verbosityLevel = 1
+        ts_client:request("textDocument/hover", params, vim.lsp.handlers.hover, bufnr)
+      end
+
       -- Buffer-local keymaps, set when a language server attaches.
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("lsp_keymaps", { clear = true }),
@@ -89,7 +112,7 @@ return {
           map("gr", function()
             require("telescope.builtin").lsp_references()
           end, "References")
-          map("K", vim.lsp.buf.hover, "Show docs")
+          map("K", hover, "Show docs")
           map("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
           map("<leader>ca", vim.lsp.buf.code_action, "Code action")
 
