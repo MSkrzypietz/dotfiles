@@ -115,7 +115,7 @@ return {
     },
   },
 
-  -- Formatting: goimports (falls back to gofmt, then gopls) on save.
+  -- Formatting: goimports (falls back to gofmt, then gopls) and prettier on save.
   {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
@@ -128,11 +128,22 @@ return {
     opts = {
       formatters_by_ft = {
         go = { "goimports", "gofmt" },
+        javascript = { "prettier" },
+        javascriptreact = { "prettier" },
+        typescript = { "prettier" },
+        typescriptreact = { "prettier" },
       },
-      -- Auto-format Go on save (only if a Go toolchain is present);
+      -- Auto-format on save when the formatter for that filetype is installed;
       -- other filetypes only format via <leader>cf.
       format_on_save = function(bufnr)
-        if vim.bo[bufnr].filetype == "go" and vim.fn.executable("gofmt") == 1 then
+        local exe = ({
+          go = "gofmt",
+          javascript = "prettier",
+          javascriptreact = "prettier",
+          typescript = "prettier",
+          typescriptreact = "prettier",
+        })[vim.bo[bufnr].filetype]
+        if exe and vim.fn.executable(exe) == 1 then
           return { timeout_ms = 500, lsp_format = "fallback" }
         end
         return false

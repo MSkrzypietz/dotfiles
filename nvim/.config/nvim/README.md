@@ -98,7 +98,7 @@ New, for exploration:
 | `K`            | docs under cursor                                |
 | `<leader>rn`   | rename symbol                                    |
 | `<leader>ca`   | code action                                      |
-| `<leader>cf`   | format buffer (Go also formats on save)          |
+| `<leader>cf`   | format buffer (Go and TS/JS also format on save) |
 | `s` / `S`      | flash: jump to any visible spot / treesitter node |
 | `<S-h>`/`<S-l>`| prev/next buffer                                 |
 | `[d` / `]d`    | prev/next diagnostic                             |
@@ -108,7 +108,6 @@ New, for exploration:
 ## Extending
 
 Add a plugin spec to any file in `lua/plugins/` (or a new file there — they're
-auto-imported). For example, prettier for TS formatting: in
-`lua/plugins/lsp.lua`, extend `formatters_by_ft` with
-`typescript = { "prettierd", "prettier" }` and add `typescript` (etc.) to the
-`format_on_save` filetypes.
+auto-imported). For example, to add Lua formatting with StyLua: install it and
+add `lua = { "stylua" }` to `formatters_by_ft` (and `lua = "stylua"` to the
+auto-format map) in `lua/plugins/lsp.lua`.
