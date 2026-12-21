@@ -19,6 +19,7 @@ export ORACLE_HOME="$HOMEBREW_PREFIX"
 
 #export PATH="$PATH:$(go env GOPATH)/bin"
 export PATH="$PATH:$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
+export PATH="$HOME/.local/bin:$PATH"
 export PATH="/home/michael/.pi/agent/bin:$PATH"
 export PATH="/home/michael/.opencode/bin:$PATH"
 

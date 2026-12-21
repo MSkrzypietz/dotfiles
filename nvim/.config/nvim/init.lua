@@ -31,10 +31,28 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- lazy.nvim resets runtimepath and guesses Neovim's lib dir itself, which on
+-- some distros (e.g. Ubuntu with an empty /usr/lib64) misses /usr/lib/nvim
+-- and its bundled treesitter parsers. Add the real dir back explicitly.
+local nvim_lib = (function()
+  local root = vim.fn.fnamemodify(vim.v.progpath, ":p:h:h")
+  for _, rel in ipairs({ "/lib/nvim", "/lib64/nvim" }) do
+    local path = root .. rel
+    if vim.uv.fs_stat(path) then
+      return path
+    end
+  end
+end)()
+
 require("lazy").setup({
   spec = { { import = "plugins" } },
   install = { colorscheme = { "catppuccin", "habamax" } },
   checker = { enabled = false },
   change_detection = { notify = false },
   rocks = { enabled = false }, -- no plugin here needs luarocks
+  performance = {
+    rtp = {
+      paths = nvim_lib and { nvim_lib } or {},
+    },
+  },
 })
