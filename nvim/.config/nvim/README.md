@@ -58,6 +58,7 @@ init.lua                 bootstrap: leader, config modules, lazy.nvim
 lua/config/options.lua   settings (ported from .ideavimrc)
 lua/config/keymaps.lua   mappings (ported from .ideavimrc + essentials)
 lua/config/autocmds.lua  yank highlight, cursor restore, close-with-q
+lua/config/cheatsheet.lua shortcut helper popup (reads this README)
 lua/plugins/editor.lua   telescope (fuzzy finder), flash (motions), gitsigns
 lua/plugins/ui.lua       catppuccin, lualine, neo-tree file tree
 lua/plugins/lsp.lua      treesitter, LSP servers, blink.cmp, conform.nvim
@@ -101,6 +102,7 @@ New, for exploration:
 | `s` / `S`      | flash: jump to any visible spot / treesitter node |
 | `<S-h>`/`<S-l>`| prev/next buffer                                 |
 | `[d` / `]d`    | prev/next diagnostic                             |
+| `<leader>?`    | show this shortcut cheat sheet                   |
 | `<Esc>`        | clear search highlight                           |
 
 ## Extending

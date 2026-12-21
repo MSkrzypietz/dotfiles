@@ -37,6 +37,10 @@ map("v", "<C-_>", "gc", { remap = true, desc = "Toggle comment" })
 map("i", "<C-c>", "<Esc>")
 map("n", "Q", "<nop>")
 
+map("n", "<leader>?", function()
+  require("config.cheatsheet").toggle()
+end, { desc = "Show keymap cheat sheet" })
+
 -- Diagnostics (replaces <Action>(ShowErrorDescription)) ------------------------
 map("n", "<C-k>", vim.diagnostic.open_float, { desc = "Show error under cursor" })
 map("n", "[d", function()
