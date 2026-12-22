@@ -76,7 +76,13 @@ return {
     name = "catppuccin",
     lazy = false,
     priority = 1000,
-    opts = { flavour = "mocha" },
+    opts = {
+      flavour = "mocha",
+      integrations = {
+        neogit = true,
+        diffview = true,
+      },
+    },
     config = function(_, opts)
       require("catppuccin").setup(opts)
       vim.cmd.colorscheme("catppuccin")
